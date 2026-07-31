@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -40,6 +41,7 @@ export default function RiderDetail() {
       setError("");
     } catch (err) {
       setError("Failed to load rider details");
+      toast.error("Failed to load rider details");
     } finally {
       setLoading(false);
     }

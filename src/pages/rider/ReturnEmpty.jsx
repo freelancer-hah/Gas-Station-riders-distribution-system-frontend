@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, Field, Button, SectionTitle, ErrorText, SuccessText, Badge } from "../../components/UI";
 import { FaList, FaCube, FaCheck, FaSync } from "react-icons/fa";
 
@@ -53,13 +54,17 @@ export default function ReturnEmpty() {
         cylinderSize: selectedCylinder.cylinderSize,
         emptyQty: Number(emptyQty),
       });
+      toast.success(
+        `Successfully returned ${emptyQty} empty cylinders of ${selectedCylinder.cylinderSize} to admin`
+      );
       setSuccess(`✅ Successfully returned ${emptyQty} empty cylinders of ${selectedCylinder.cylinderSize} to admin`);
       setSelectedCylinder(null);
       setEmptyQty("");
       loadInventory();
-      alert(`Returned ${emptyQty} empty cylinders`);
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to return empty cylinders");
+      const msg = err?.response?.data?.message || "Failed to return empty cylinders";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

@@ -2,6 +2,7 @@ import React, { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, SectionTitle, StatBox, Card, Button, Field, ErrorText, SuccessText } from "../../components/UI";
 import { FaCheck, FaHome, FaShoppingCart, FaCashRegister, FaReceipt, FaBox, FaUserPlus, FaSignOutAlt, FaUsers, FaSync } from "react-icons/fa";
 
@@ -25,7 +26,7 @@ export default function RiderDashboard() {
       const res = await api.get("/dashboard/rider");
       setData(res.data);
     } catch (err) {
-      // keep last known
+      toast.error("Failed to load dashboard");
     }
   }, []);
 
@@ -37,6 +38,7 @@ export default function RiderDashboard() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+    toast.info("Dashboard refreshed");
   };
 
   const money = (n) => `Rs. ${Number(n || 0).toLocaleString()}`;
@@ -46,6 +48,7 @@ export default function RiderDashboard() {
     setModalSuccess("");
     if (!customerName || !customerPhone) {
       setModalError("Name and phone are required");
+      toast.error("Name and phone are required");
       return;
     }
     setModalLoading(true);
@@ -57,6 +60,7 @@ export default function RiderDashboard() {
         address: customerAddress,
         creditLimit: Number(customerCreditLimit || 0),
       });
+      toast.success(`Customer "${customerName}" added successfully!`);
       setModalSuccess(`Customer "${customerName}" added successfully!`);
       setCustomerName("");
       setCustomerBusiness("");
@@ -69,7 +73,9 @@ export default function RiderDashboard() {
         setModalSuccess("");
       }, 2000);
     } catch (err) {
-      setModalError(err?.response?.data?.message || "Failed to add customer");
+      const msg = err?.response?.data?.message || "Failed to add customer";
+      setModalError(msg);
+      toast.error(msg);
     } finally {
       setModalLoading(false);
     }

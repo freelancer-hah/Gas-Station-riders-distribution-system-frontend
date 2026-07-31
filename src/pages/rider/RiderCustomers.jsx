@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, SectionTitle, Button } from "../../components/UI";
 import { FaUsers, FaEye, FaSync } from "react-icons/fa";
 
@@ -14,7 +15,7 @@ export default function RiderCustomers() {
       const res = await api.get("/customers");
       setCustomers(res.data);
     } catch (err) {
-      // ignore
+      toast.error("Failed to load customers");
     }
   }, []);
 
@@ -26,6 +27,7 @@ export default function RiderCustomers() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+    toast.info("Customers refreshed");
   };
 
   return (

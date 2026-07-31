@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import api from "../api/client";
 
 const AuthContext = createContext(null);
@@ -25,22 +26,35 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (username, password) => {
-    const res = await api.post("/auth/login", { username, password });
-    localStorage.setItem("token", res.data.token);
-    setUser(res.data.user);
-    return res.data.user;
+    try {
+      const res = await api.post("/auth/login", { username, password });
+      localStorage.setItem("token", res.data.token);
+      setUser(res.data.user);
+      toast.success("Logged in successfully!");
+      return res.data.user;
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Login failed");
+      throw err;
+    }
   };
 
   const signup = async (payload) => {
-    const res = await api.post("/auth/signup", payload);
-    localStorage.setItem("token", res.data.token);
-    setUser(res.data.user);
-    return res.data;
+    try {
+      const res = await api.post("/auth/signup", payload);
+      localStorage.setItem("token", res.data.token);
+      setUser(res.data.user);
+      toast.success("Account created! " + (res.data.user.isActive ? "" : "Pending admin approval."));
+      return res.data;
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Signup failed");
+      throw err;
+    }
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    toast.info("Logged out");
   };
 
   return (

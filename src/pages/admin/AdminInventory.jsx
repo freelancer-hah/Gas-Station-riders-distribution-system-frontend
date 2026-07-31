@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, SectionTitle, StatBox, ErrorText, Button, Field, SuccessText, Badge, LoadingSpinner } from "../../components/UI";
 import {
   FaCube,
@@ -33,6 +34,7 @@ export default function AdminInventory() {
       setError("");
     } catch (err) {
       setError("Failed to load inventory");
+      toast.error("Failed to load inventory");
     } finally {
       setPageLoading(false);
     }
@@ -46,6 +48,7 @@ export default function AdminInventory() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+    toast.info("Inventory refreshed");
   };
 
   const addInventory = async () => {
@@ -53,6 +56,7 @@ export default function AdminInventory() {
     setSuccess("");
     if (!newSize || !newWeight) {
       setError("Cylinder size and weight are required");
+      toast.error("Cylinder size and weight are required");
       return;
     }
     setLoading(true);
@@ -63,6 +67,7 @@ export default function AdminInventory() {
         filledQty: Number(newFilled) || 0,
         saleRatePerKg: Number(newRate) || 0,
       });
+      toast.success(`✅ Added ${newSize} to inventory`);
       setSuccess(`✅ Added ${newSize} to inventory`);
       setNewSize("");
       setNewWeight("");
@@ -71,7 +76,9 @@ export default function AdminInventory() {
       setShowAdd(false);
       loadData();
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to add inventory");
+      const msg = err?.response?.data?.message || "Failed to add inventory";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

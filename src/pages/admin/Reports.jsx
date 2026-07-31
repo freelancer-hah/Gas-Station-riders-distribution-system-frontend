@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -24,6 +25,7 @@ export default function Reports() {
       setReports(res.data);
     } catch (err) {
       setError("Failed to load reports");
+      toast.error("Failed to load reports");
     } finally {
       setLoading(false);
     }
@@ -37,6 +39,7 @@ export default function Reports() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+    toast.info("Reports refreshed");
   };
 
   const generateReport = async (type) => {
@@ -67,8 +70,11 @@ export default function Reports() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      toast.success(`${type} report exported successfully`);
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to export report");
+      const msg = err?.response?.data?.message || "Failed to export report";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGenerating(false);
     }

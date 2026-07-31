@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify"; // <-- Import
 import {
   Screen,
   Card,
@@ -81,6 +82,11 @@ export default function SellToRider() {
         filledQty: Number(noOfCylinders),
         ratePerKg: Number(ratePerKg),
       });
+      
+      toast.success(
+        `Sold ${noOfCylinders} cylinders of ${cylinderWeight}kg to ${selectedRider.name}`
+      );
+      
       setSuccess(
         `✅ Sold ${noOfCylinders} cylinders of ${cylinderWeight}kg to ${selectedRider.name}`
       );
@@ -94,7 +100,9 @@ export default function SellToRider() {
         setError("Sale recorded, but no invoice was returned.");
       }
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to sell to rider");
+      const msg = err?.response?.data?.message || "Failed to sell to rider";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

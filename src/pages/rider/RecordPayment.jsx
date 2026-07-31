@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, Field, Button, SectionTitle, ErrorText } from "../../components/UI";
 import { FaUser, FaMoneyBill, FaCheck, FaBuilding, FaPhone, FaFileAlt } from "react-icons/fa";
 
@@ -41,12 +42,15 @@ export default function RecordPayment() {
         method,
         notes,
       });
+      toast.success(`Payment recorded. New outstanding: Rs. ${Number(res.data.customerOutstanding).toLocaleString()}`);
       setSuccess(`Payment recorded. New outstanding: Rs. ${Number(res.data.customerOutstanding).toLocaleString()}`);
       setAmount("");
       setNotes("");
       setSelectedCustomer({ ...selectedCustomer, outstandingBalance: res.data.customerOutstanding });
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to record payment");
+      const msg = err?.response?.data?.message || "Failed to record payment";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

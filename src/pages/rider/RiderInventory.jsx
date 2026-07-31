@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, SectionTitle, StatBox, ErrorText, Button } from "../../components/UI";
 import { FaCube, FaCheckCircle, FaTimesCircle, FaSync } from "react-icons/fa";
 
@@ -16,7 +17,9 @@ export default function RiderInventory() {
       const res = await api.get("/inventory/rider/me");
       setInventory(res.data || []);
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to load inventory");
+      const msg = err?.response?.data?.message || "Failed to load inventory";
+      setError(msg);
+      toast.error(msg);
       setInventory([]);
     } finally {
       setLoading(false);
@@ -31,6 +34,7 @@ export default function RiderInventory() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+    toast.info("Inventory refreshed");
   };
 
   const totalFilled = inventory.reduce((sum, i) => sum + (i.filledQty || 0), 0);
@@ -68,7 +72,7 @@ export default function RiderInventory() {
                   <span><FaTimesCircle className="inline text-red-600 mr-1" /> Empty: {item.emptyQty || 0}</span>
                 </div>
               </div>
-              <Button title="Return" variant="secondary" size="small" onClick={() => alert("Return functionality available from the 'Return Empty' page.")} />
+              <Button title="Return" variant="secondary" size="small" onClick={() => navigate("/rider/return-empty")} />
             </div>
           </Card>
         ))

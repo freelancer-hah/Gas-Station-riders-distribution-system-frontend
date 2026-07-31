@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify"; // <-- Import toast
 import {
   Screen,
   Card,
@@ -95,17 +96,22 @@ export default function AdminRecordPayment() {
         method,
         notes,
       });
+      
+      // Success Toast
+      toast.success(
+        `Payment of Rs. ${Number(amount).toLocaleString()} recorded from ${selectedRider.name}! Remaining outstanding: Rs. ${res.data.ledger.outstandingBalance.toLocaleString()}`
+      );
+      
       setSuccess(
         `✅ Payment of Rs. ${Number(amount).toLocaleString()} recorded from ${selectedRider.name}`
       );
       setAmount("");
       setNotes("");
       loadRiderLedger(selectedRider._id);
-      alert(
-        `Payment recorded. Remaining outstanding: Rs. ${res.data.ledger.outstandingBalance.toLocaleString()}`
-      );
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to record payment");
+      const msg = err?.response?.data?.message || "Failed to record payment";
+      setError(msg);
+      toast.error(msg); // Error Toast
     } finally {
       setLoading(false);
     }

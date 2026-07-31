@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -36,6 +37,7 @@ export default function AdminSalesReport() {
       setError("");
     } catch (err) {
       setError("Failed to load sales report");
+      toast.error("Failed to load sales report");
     } finally {
       setLoading(false);
     }
@@ -49,17 +51,20 @@ export default function AdminSalesReport() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+    toast.info("Sales report refreshed");
   };
 
   const applyFilter = () => {
     setShowFilter(false);
     loadData();
+    toast.success("Filter applied");
   };
 
   const resetFilter = () => {
     setFromDate("");
     setToDate("");
     setShowFilter(false);
+    toast.info("Filter reset");
   };
 
   const formatMoney = (n) => `Rs. ${Number(n || 0).toLocaleString()}`;

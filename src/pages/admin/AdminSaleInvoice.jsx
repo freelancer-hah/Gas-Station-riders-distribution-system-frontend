@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, SectionTitle, ErrorText, Button, Badge, LoadingSpinner } from "../../components/UI";
 import { FaSync, FaFilePdf, FaPrint, FaArrowLeft } from "react-icons/fa";
 
@@ -37,6 +38,7 @@ export default function AdminSaleInvoice() {
       setError("");
     } catch (err) {
       setError("Failed to load invoice");
+      toast.error("Failed to load invoice");
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ export default function AdminSaleInvoice() {
   const downloadPdf = async () => {
     const id = invoice?._id || invoice?.id;
     if (!id) {
-      alert("This invoice hasn't been saved yet, so a PDF isn't available.");
+      toast.error("This invoice hasn't been saved yet, so a PDF isn't available.");
       return;
     }
     setDownloading(true);
@@ -77,8 +79,9 @@ export default function AdminSaleInvoice() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      toast.success("PDF downloaded successfully");
     } catch (err) {
-      alert(err?.response?.data?.message || "Failed to download invoice PDF");
+      toast.error(err?.response?.data?.message || "Failed to download invoice PDF");
     } finally {
       setDownloading(false);
     }

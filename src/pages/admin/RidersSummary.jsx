@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -28,6 +29,7 @@ export default function RidersSummary() {
       setError("");
     } catch (err) {
       setError("Failed to load riders summary");
+      toast.error("Failed to load riders summary");
     } finally {
       setLoading(false);
     }
@@ -41,6 +43,7 @@ export default function RidersSummary() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+    toast.info("Summary refreshed");
   };
 
   const exportLedger = async (riderId, riderName) => {
@@ -58,9 +61,9 @@ export default function RidersSummary() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      alert("Ledger PDF downloaded successfully!");
+      toast.success("Ledger PDF downloaded successfully!");
     } catch (err) {
-      alert("Failed to download ledger");
+      toast.error("Failed to download ledger");
     } finally {
       setExporting(false);
     }

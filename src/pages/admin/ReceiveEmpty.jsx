@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -86,15 +87,19 @@ export default function ReceiveEmpty() {
         cylinderSize: selectedCylinder.cylinderSize,
         emptyQty: Number(emptyQty),
       });
+      toast.success(
+        `Received ${emptyQty} empty cylinders of ${selectedCylinder.cylinderSize} from ${selectedRider.name}`
+      );
       setSuccess(
         `✅ Received ${emptyQty} empty cylinders of ${selectedCylinder.cylinderSize} from ${selectedRider.name}`
       );
       setSelectedCylinder(null);
       setEmptyQty("");
       loadRiderInventory(selectedRider._id);
-      alert(`Received ${emptyQty} empty cylinders`);
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to receive empty cylinders");
+      const msg = err?.response?.data?.message || "Failed to receive empty cylinders";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

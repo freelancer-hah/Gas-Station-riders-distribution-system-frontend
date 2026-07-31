@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, Field, Button, SectionTitle, ErrorText } from "../../components/UI";
 import { FaReceipt, FaCheck, FaDollarSign, FaInfo } from "react-icons/fa";
 
@@ -20,11 +21,14 @@ export default function Expense() {
     setLoading(true);
     try {
       await api.post("/expenses", { category, amount: Number(amount), description });
+      toast.success("Expense recorded successfully");
       setSuccess("Expense recorded successfully");
       setAmount("");
       setDescription("");
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to record expense");
+      const msg = err?.response?.data?.message || "Failed to record expense";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

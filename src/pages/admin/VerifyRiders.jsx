@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -26,6 +27,7 @@ export default function VerifyRiders() {
       setVerifiedRiders(res.data.verified || []);
     } catch (err) {
       setError("Failed to load riders");
+      toast.error("Failed to load riders");
     } finally {
       setPageLoading(false);
     }
@@ -39,15 +41,19 @@ export default function VerifyRiders() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+    toast.info("Riders refreshed");
   };
 
   const verifyRider = async (riderId) => {
     setLoading(true);
     try {
       await api.put(`/riders/${riderId}/verify`);
+      toast.success("Rider verified successfully");
       load();
     } catch (err) {
-      setError("Failed to verify rider");
+      const msg = err?.response?.data?.message || "Failed to verify rider";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -57,9 +63,12 @@ export default function VerifyRiders() {
     try {
       const endpoint = currentStatus ? "deactivate" : "activate";
       await api.put(`/riders/${riderId}/${endpoint}`);
+      toast.success(`Rider ${currentStatus ? "deactivated" : "activated"} successfully`);
       load();
     } catch (err) {
-      setError("Failed to update rider status");
+      const msg = err?.response?.data?.message || "Failed to update rider status";
+      setError(msg);
+      toast.error(msg);
     }
   };
 

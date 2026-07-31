@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import { Screen, Card, SectionTitle, ErrorText, Button, Field } from "../../components/UI";
-import { FaReceipt, FaMoneyBill, FaFilePdf, FaFilter, FaSync, FaPrint } from "react-icons/fa";
+import { FaReceipt, FaMoneyBill, FaFilePdf, FaFilter, FaSync, FaPrint, FaCalendar } from "react-icons/fa";
 
 export default function CustomerLedger() {
   const { customerId } = useParams();
@@ -32,6 +33,7 @@ export default function CustomerLedger() {
       setError("");
     } catch (err) {
       setError("Failed to load ledger");
+      toast.error("Failed to load ledger");
     } finally {
       setLoading(false);
     }
@@ -59,6 +61,7 @@ export default function CustomerLedger() {
     });
     setFilteredLedger(filtered);
     setShowFilter(false);
+    toast.success(`Filtered to ${filtered.length} entries`);
   };
 
   const resetFilter = () => {
@@ -66,6 +69,7 @@ export default function CustomerLedger() {
     setToDate("");
     setFilteredLedger(ledger);
     setShowFilter(false);
+    toast.info("Filter reset");
   };
 
   const exportPDF = async () => {
@@ -118,10 +122,10 @@ export default function CustomerLedger() {
         win.document.write(htmlContent);
         win.document.close();
         win.print();
-        alert("PDF is being generated. Use the print dialog to save as PDF.");
+        toast.info("PDF is being generated. Use the print dialog to save as PDF.");
       }
     } catch (err) {
-      alert("Failed to export PDF");
+      toast.error("Failed to export PDF");
     } finally {
       setExporting(false);
     }

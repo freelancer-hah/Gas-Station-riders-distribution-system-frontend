@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from "react";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -11,7 +12,7 @@ import {
   Badge,
   LoadingSpinner,
 } from "../../components/UI";
-import { FaCashRegister, FaFilter, FaTimes, FaMoneyBill, FaBuilding, FaPhone, FaFileAlt, FaList, FaSync } from "react-icons/fa";
+import { FaCashRegister, FaFilter, FaTimes, FaMoneyBill, FaBuilding, FaPhone, FaFileAlt, FaList, FaSync, FaCalendar } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminPaymentCollection() {
@@ -40,6 +41,7 @@ export default function AdminPaymentCollection() {
       setError("");
     } catch (err) {
       setError("Failed to load payment collection");
+      toast.error("Failed to load payment collection");
     } finally {
       setLoading(false);
     }
@@ -53,11 +55,13 @@ export default function AdminPaymentCollection() {
     setRefreshing(true);
     await loadData();
     setRefreshing(false);
+    toast.info("Payments refreshed");
   };
 
   const applyFilter = () => {
     setShowFilter(false);
     loadData();
+    toast.success("Filter applied");
   };
 
   const resetFilter = () => {
@@ -65,6 +69,7 @@ export default function AdminPaymentCollection() {
     setToDate("");
     setSelectedRider("");
     setShowFilter(false);
+    toast.info("Filter reset");
   };
 
   const formatMoney = (n) => `Rs. ${Number(n || 0).toLocaleString()}`;
@@ -98,14 +103,23 @@ export default function AdminPaymentCollection() {
     <Screen>
       <div className="flex justify-between items-center">
         <SectionTitle icon={<FaCashRegister />}>Payment Collection</SectionTitle>
-        <Button
-          title="Refresh"
-          variant="secondary"
-          onClick={onRefresh}
-          loading={refreshing}
-          size="small"
-          icon={<FaSync />}
-        />
+        <div className="flex gap-2">
+          <Button
+            title="Filter"
+            variant="secondary"
+            onClick={() => setShowFilter(true)}
+            size="small"
+            icon={<FaFilter />}
+          />
+          <Button
+            title="Refresh"
+            variant="secondary"
+            onClick={onRefresh}
+            loading={refreshing}
+            size="small"
+            icon={<FaSync />}
+          />
+        </div>
       </div>
       <ErrorText>{error}</ErrorText>
       {summary && (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../../api/client";
+import { toast } from "react-toastify";
 import {
   Screen,
   Card,
@@ -42,6 +43,7 @@ export default function RiderLedger() {
       setError("");
     } catch (err) {
       setError("Failed to load rider ledger");
+      toast.error("Failed to load rider ledger");
     } finally {
       setLoading(false);
     }
@@ -49,6 +51,7 @@ export default function RiderLedger() {
 
   const onRefresh = async () => {
     await loadData();
+    toast.info("Ledger refreshed");
   };
 
   const formatMoney = (n) => `Rs. ${Number(n || 0).toLocaleString()}`;
