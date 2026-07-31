@@ -1,54 +1,65 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { NavLink } from 'react-router-dom';
+import {
+  FaHome,
+  FaUsers,
+  FaTruck,
+  FaBoxes,
+  FaFileInvoice,
+  FaCreditCard,
+  FaMoneyBillWave,
+  FaUserCog,
+  FaChartBar,
+  FaGasPump,
+} from 'react-icons/fa';
 
-const Sidebar = () => {
-  const { user } = useAuth();
-  const location = useLocation();
-
-  const isActive = (path) => location.pathname.startsWith(path);
+const Sidebar = ({ user }) => {
+  const isAdmin = user?.role === 'admin';
+  const isRider = user?.role === 'rider';
 
   const adminLinks = [
-    { to: '/admin/dashboard', label: 'Dashboard' },
-    { to: '/admin/inventory', label: 'Admin Inventory' },
-    { to: '/admin/riders', label: 'Manage Riders' },
-    { to: '/admin/sell-to-rider', label: 'Sell to Rider' },
-    { to: '/admin/receive-empty', label: 'Receive Empty' },
-    { to: '/admin/rider-ledger', label: 'Rider Ledger' },
-    { to: '/admin/overall-inventory', label: 'Overall Inventory' },
-    { to: '/admin/outstanding', label: 'Outstanding Report' },
+    { to: '/dashboard', icon: FaHome, label: 'Dashboard' },
+    { to: '/customers', icon: FaUsers, label: 'Customers' },
+    { to: '/suppliers', icon: FaTruck, label: 'Suppliers' },
+    { to: '/inventory', icon: FaBoxes, label: 'Inventory' },
+    { to: '/refills', icon: FaGasPump, label: 'Plant Refills' },
+    { to: '/invoices', icon: FaFileInvoice, label: 'Invoices' },
+    { to: '/payments', icon: FaCreditCard, label: 'Payments' },
+    { to: '/expenses', icon: FaMoneyBillWave, label: 'Expenses' },
+    { to: '/riders', icon: FaUserCog, label: 'Riders' },
+    { to: '/reports', icon: FaChartBar, label: 'Reports' },
   ];
 
   const riderLinks = [
-    { to: '/rider/dashboard', label: 'Dashboard' },
-    { to: '/rider/customers', label: 'Customers' },
-    { to: '/rider/invoice-create', label: 'Create Invoice' },
-    { to: '/rider/my-inventory', label: 'My Inventory' },
-    { to: '/rider/return-empty', label: 'Return Empty' },
-    { to: '/rider/my-ledger', label: 'My Ledger' },
-    { to: '/rider/pay-admin', label: 'Pay Admin' },
+    { to: '/dashboard', icon: FaHome, label: 'Dashboard' },
+    { to: '/customers', icon: FaUsers, label: 'Customers' },
+    { to: '/suppliers', icon: FaTruck, label: 'Suppliers' },
+    { to: '/my-inventory', icon: FaBoxes, label: 'My Inventory' },
+    { to: '/refills', icon: FaGasPump, label: 'Plant Refills' },
+    { to: '/invoices', icon: FaFileInvoice, label: 'Invoices' },
+    { to: '/payments', icon: FaCreditCard, label: 'Payments' },
+    { to: '/expenses', icon: FaMoneyBillWave, label: 'Expenses' },
   ];
 
-  const links = user?.role === 'admin' ? adminLinks : riderLinks;
+  const links = isAdmin ? adminLinks : isRider ? riderLinks : [];
 
   return (
-    <div className="w-64 h-screen bg-gray-800 text-white fixed left-0 top-0 overflow-y-auto p-4">
-      <h2 className="text-xl font-bold mb-6">Gas Cylinder</h2>
-      <ul>
+    <aside className="fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 overflow-y-auto">
+      <nav className="p-4 space-y-1">
         {links.map((link) => (
-          <li key={link.to} className="mb-2">
-            <Link
-              to={link.to}
-              className={`block p-2 rounded hover:bg-gray-700 ${
-                isActive(link.to) ? 'bg-blue-600' : ''
-              }`}
-            >
-              {link.label}
-            </Link>
-          </li>
+          <NavLink
+            key={link.to}
+            to={link.to}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? 'active' : ''}`
+            }
+          >
+            <link.icon className="text-lg" />
+            <span>{link.label}</span>
+          </NavLink>
         ))}
-      </ul>
-    </div>
+      </nav>
+    </aside>
   );
 };
 
