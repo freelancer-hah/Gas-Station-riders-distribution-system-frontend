@@ -27,6 +27,7 @@ import Reports from "./pages/admin/Reports";
 // Rider
 import RiderDashboard from "./pages/rider/RiderDashboard";
 import CreateInvoice from "./pages/rider/CreateInvoice";
+import InvoiceDetail from "./pages/rider/InvoiceDetail";
 import RecordPayment from "./pages/rider/RecordPayment";
 import Expense from "./pages/rider/Expense";
 import RiderCustomers from "./pages/rider/RiderCustomers";
@@ -87,11 +88,12 @@ function AppRoutes() {
     );
   }
 
-  // Active rider
+  // Active rider routes
   return (
     <Routes>
       <Route path="/" element={<RiderDashboard />} />
       <Route path="/rider/create-invoice" element={<CreateInvoice />} />
+      <Route path="/rider/invoice-detail/:invoiceId" element={<InvoiceDetail />} />
       <Route path="/rider/record-payment" element={<RecordPayment />} />
       <Route path="/rider/expense" element={<Expense />} />
       <Route path="/rider/customers" element={<RiderCustomers />} />

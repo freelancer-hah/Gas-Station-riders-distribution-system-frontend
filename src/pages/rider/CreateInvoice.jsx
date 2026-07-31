@@ -2,8 +2,15 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
 import { toast } from "react-toastify";
-import { Screen, Card, Field, Button, SectionTitle, ErrorText, SuccessText, Badge } from "../../components/UI";
-import { FaList, FaUser, FaBox, FaPlus, FaTrash, FaCheck, FaCube, FaCashRegister, FaSync } from "react-icons/fa";
+import { 
+  Screen, Card, Field, Button, SectionTitle, 
+  ErrorText, SuccessText, Badge 
+} from "../../components/UI";
+import { 
+  FaList, FaUser, FaBox, FaPlus, FaTrash, 
+  FaCheck, FaCube, FaCashRegister, FaSync, 
+  FaFileInvoice 
+} from "react-icons/fa";
 
 export default function CreateInvoice() {
   const navigate = useNavigate();
@@ -19,6 +26,8 @@ export default function CreateInvoice() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingInventory, setLoadingInventory] = useState(true);
+  const [lastCreatedInvoice, setLastCreatedInvoice] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -159,8 +168,13 @@ export default function CreateInvoice() {
         amountPaid: Number(amountPaid || 0),
       };
       const res = await api.post("/invoices", payload);
-      toast.success(`Invoice ${res.data.invoiceNumber} created. Grand total Rs. ${Number(res.data.grandTotal).toLocaleString()}`);
-      setSuccess(`✅ Invoice ${res.data.invoiceNumber} created. Grand total Rs. ${Number(res.data.grandTotal).toLocaleString()}`);
+      
+      const invoice = res.data.invoice;
+      setLastCreatedInvoice(invoice);
+      setShowPreview(true);
+      
+      toast.success(`Invoice ${invoice.invoiceNumber} created successfully!`);
+      setSuccess(`✅ Invoice ${invoice.invoiceNumber} created successfully!`);
       setItems([]);
       setAmountPaid("");
       setSelectedCustomer(null);
@@ -327,6 +341,96 @@ export default function CreateInvoice() {
             className="w-full mb-4"
           />
         </>
+      )}
+
+      {/* ===== INVOICE PREVIEW MODAL ===== */}
+      {showPreview && lastCreatedInvoice && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+            <div className="text-center mb-4">
+              <p className="text-sm text-gray-500">✅ Invoice Created</p>
+              <h2 className="text-2xl font-extrabold text-blue-600">
+                #{lastCreatedInvoice.invoiceNumber}
+              </h2>
+              <Badge
+                variant={
+                  lastCreatedInvoice.status === "paid"
+                    ? "success"
+                    : lastCreatedInvoice.status === "partial"
+                    ? "warning"
+                    : "danger"
+                }
+              >
+                {lastCreatedInvoice.status?.toUpperCase() || "UNPAID"}
+              </Badge>
+            </div>
+
+            <div className="mb-3">
+              <p className="font-semibold">Customer: {lastCreatedInvoice.customer?.name || "N/A"}</p>
+              <p className="text-sm text-gray-500">Phone: {lastCreatedInvoice.customer?.phone || "N/A"}</p>
+            </div>
+
+            <div className="bg-gray-100 rounded-lg p-3 mb-4">
+              {lastCreatedInvoice.items?.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex justify-between py-1 border-b border-gray-200 last:border-0"
+                >
+                  <div>
+                    <span className="font-semibold">{item.cylinderSize}</span>
+                    <span className="text-sm text-gray-500 ml-2">
+                      {item.quantity} cylinders × {item.weightKg}kg
+                    </span>
+                  </div>
+                  <span className="font-semibold">{formatMoney(item.lineTotal)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Sub Total</span>
+                <span>{formatMoney(lastCreatedInvoice.subTotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Previous Balance</span>
+                <span className="text-red-600">{formatMoney(lastCreatedInvoice.previousBalance)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Amount Paid</span>
+                <span className="text-green-600">{formatMoney(lastCreatedInvoice.amountPaid)}</span>
+              </div>
+              <div className="flex justify-between border-t border-gray-300 pt-2 mt-2">
+                <span className="font-bold text-gray-800">Grand Total</span>
+                <span className="font-bold text-blue-600">{formatMoney(lastCreatedInvoice.grandTotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Remaining Balance</span>
+                <span className={`font-bold ${lastCreatedInvoice.remainingBalance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  {formatMoney(lastCreatedInvoice.remainingBalance)}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex gap-2 mt-4">
+              <Button
+                title="📄 View Full Invoice"
+                onClick={() => {
+                  setShowPreview(false);
+                  navigate(`/rider/invoice-detail/${lastCreatedInvoice._id}`);
+                }}
+                icon={<FaFileInvoice />}
+                className="flex-1"
+              />
+              <Button
+                title="Close"
+                variant="secondary"
+                onClick={() => setShowPreview(false)}
+                className="flex-1"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </Screen>
   );
