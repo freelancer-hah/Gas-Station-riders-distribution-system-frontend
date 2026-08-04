@@ -4,7 +4,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import api from "../../api/client";
 import { toast } from "react-toastify";
 import { Screen, SectionTitle, StatBox, Card, Button, Field, ErrorText, SuccessText } from "../../components/UI";
-import { FaCheck, FaHome, FaShoppingCart, FaCashRegister, FaReceipt, FaBox, FaUserPlus, FaSignOutAlt, FaUsers, FaSync } from "react-icons/fa";
+import { FaCheck, FaHome, FaShoppingCart, FaCashRegister, FaReceipt, FaBox, FaUserPlus, FaSignOutAlt, FaUsers, FaSync, FaFileInvoice } from "react-icons/fa"; // <-- ADDED FaFileInvoice
 
 export default function RiderDashboard() {
   const { user, logout } = useAuth();
@@ -125,6 +125,8 @@ export default function RiderDashboard() {
         <Button title="Return Empty Cylinders" onClick={() => navigate("/rider/return-empty")} icon={<FaSync />} variant="secondary" className="w-full" />
         <Button title="Record Expense" onClick={() => navigate("/rider/expense")} icon={<FaReceipt />} className="w-full" />
         <Button title="My Customers" onClick={() => navigate("/rider/customers")} icon={<FaUsers />} className="w-full" />
+        {/* NEW BUTTON */}
+        <Button title="Show All Invoices (→ Customers)" onClick={() => navigate("/rider/invoices")} icon={<FaFileInvoice />} className="w-full" />
         <Button title="Log Out" variant="secondary" onClick={logout} icon={<FaSignOutAlt />} className="w-full mt-4 mb-8" />
       </div>
 

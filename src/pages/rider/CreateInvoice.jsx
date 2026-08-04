@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
 import { toast } from "react-toastify";
@@ -9,16 +9,22 @@ import {
 import { 
   FaList, FaUser, FaBox, FaPlus, FaTrash, 
   FaCheck, FaCube, FaCashRegister, FaSync, 
-  FaFileInvoice 
+  FaFileInvoice, FaSearch, FaTimes, FaMinus, FaPlus as FaPlusIcon
 } from "react-icons/fa";
 
 export default function CreateInvoice() {
   const navigate = useNavigate();
   const [customers, setCustomers] = useState([]);
+  const [filteredCustomers, setFilteredCustomers] = useState([]);
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+  const searchRef = useRef(null);
+
   const [inventory, setInventory] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [cylinderSize, setCylinderSize] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [quantity, setQuantity] = useState(1); // changed to number
   const [ratePerKg, setRatePerKg] = useState("");
   const [items, setItems] = useState([]);
   const [amountPaid, setAmountPaid] = useState("");
@@ -28,6 +34,18 @@ export default function CreateInvoice() {
   const [loadingInventory, setLoadingInventory] = useState(true);
   const [lastCreatedInvoice, setLastCreatedInvoice] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+
+  // Click outside dropdown to close
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+          searchRef.current && !searchRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -39,6 +57,7 @@ export default function CreateInvoice() {
     try {
       const custRes = await api.get("/customers");
       setCustomers(custRes.data || []);
+      setFilteredCustomers(custRes.data || []);
       const invRes = await api.get("/inventory/rider/me");
       setInventory(invRes.data || []);
     } catch (err) {
@@ -62,6 +81,48 @@ export default function CreateInvoice() {
     if (item && item.ratePerKg > 0) {
       setRatePerKg(item.ratePerKg.toString());
     }
+    setQuantity(1); // reset quantity when cylinder changes
+  };
+
+  // Customer search handler
+  const handleCustomerSearch = (e) => {
+    const value = e.target.value;
+    setCustomerSearch(value);
+    if (value.trim().length > 0) {
+      const filtered = customers.filter(c => 
+        c.name.toLowerCase().includes(value.toLowerCase()) ||
+        c.phone.includes(value)
+      );
+      setFilteredCustomers(filtered);
+      setShowDropdown(true);
+    } else {
+      setFilteredCustomers(customers);
+      setShowDropdown(false);
+    }
+  };
+
+  const selectCustomer = (customer) => {
+    setSelectedCustomer(customer);
+    setCustomerSearch(customer.name);
+    setShowDropdown(false);
+  };
+
+  const clearCustomerSelection = () => {
+    setSelectedCustomer(null);
+    setCustomerSearch("");
+    setFilteredCustomers(customers);
+    setShowDropdown(false);
+  };
+
+  // Quantity controls
+  const increaseQuantity = () => {
+    setQuantity(prev => prev + 1);
+  };
+
+  const decreaseQuantity = () => {
+    if (quantity > 1) {
+      setQuantity(prev => prev - 1);
+    }
   };
 
   const addItem = () => {
@@ -72,15 +133,10 @@ export default function CreateInvoice() {
       toast.error("Cylinder size not found in your inventory");
       return;
     }
-    if (invItem.filledQty < Number(quantity)) {
+    if (invItem.filledQty < quantity) {
       const msg = `Insufficient stock. Available: ${invItem.filledQty}`;
       setError(msg);
       toast.error(msg);
-      return;
-    }
-    if (!quantity || Number(quantity) <= 0) {
-      setError("Please enter valid quantity");
-      toast.error("Please enter valid quantity");
       return;
     }
     if (!ratePerKg || Number(ratePerKg) <= 0) {
@@ -88,7 +144,7 @@ export default function CreateInvoice() {
       toast.error("Please enter valid rate per kg");
       return;
     }
-    const qty = Number(quantity);
+    const qty = quantity;
     const rate = Number(ratePerKg);
     const weightPerCylinder = invItem.weightKg || 0;
     const totalWeightKg = weightPerCylinder * qty;
@@ -120,8 +176,9 @@ export default function CreateInvoice() {
         },
       ]);
     }
+    // Reset quantity to 1 after adding
+    setQuantity(1);
     setCylinderSize("");
-    setQuantity("");
     setRatePerKg("");
     toast.success(`Added ${qty} cylinder(s) of ${invItem.cylinderSize}`);
   };
@@ -178,6 +235,9 @@ export default function CreateInvoice() {
       setItems([]);
       setAmountPaid("");
       setSelectedCustomer(null);
+      setCustomerSearch("");
+      setFilteredCustomers(customers);
+      setShowDropdown(false);
       loadData();
     } catch (err) {
       const msg = err?.response?.data?.message || "Failed to create invoice";
@@ -191,7 +251,7 @@ export default function CreateInvoice() {
   const formatMoney = (n) => `Rs. ${Number(n || 0).toLocaleString()}`;
   const invItem = getInventoryItem(cylinderSize);
   const weight = invItem?.weightKg || 0;
-  const qty = Number(quantity) || 0;
+  const qty = quantity;
   const rate = Number(ratePerKg) || 0;
   const totalWeight = weight * qty;
   const previewTotal = totalWeight * rate;
@@ -205,20 +265,55 @@ export default function CreateInvoice() {
       <Card>
         <ErrorText>{error}</ErrorText>
         <SuccessText>{success}</SuccessText>
-        <div className="flex flex-wrap gap-2 mb-2">
-          {customers.map((c) => (
-            <Button
-              key={c._id}
-              title={c.name}
-              variant={selectedCustomer?._id === c._id ? "primary" : "secondary"}
-              onClick={() => setSelectedCustomer(c)}
-              size="small"
+        
+        {/* Customer Search with Dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <div className="flex items-center border border-gray-300 rounded-lg bg-white px-3 py-1 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
+            <FaSearch className="text-gray-400 mr-2" />
+            <input
+              ref={searchRef}
+              type="text"
+              className="flex-1 py-2 outline-none bg-transparent text-gray-800"
+              placeholder="Search customer by name or phone..."
+              value={customerSearch}
+              onChange={handleCustomerSearch}
+              onFocus={() => {
+                if (customerSearch.trim().length > 0) {
+                  setShowDropdown(true);
+                }
+              }}
             />
-          ))}
+            {customerSearch && (
+              <button
+                type="button"
+                onClick={clearCustomerSelection}
+                className="text-gray-400 hover:text-gray-600 p-1"
+              >
+                <FaTimes />
+              </button>
+            )}
+          </div>
+          
+          {showDropdown && filteredCustomers.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto z-50">
+              {filteredCustomers.map((c) => (
+                <button
+                  key={c._id}
+                  className="w-full text-left px-4 py-2 hover:bg-blue-50 border-b border-gray-100 last:border-0 transition-colors"
+                  onClick={() => selectCustomer(c)}
+                >
+                  <div className="font-medium text-gray-800">{c.name}</div>
+                  <div className="text-sm text-gray-500">{c.phone}</div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+
         {selectedCustomer && (
-          <div className="bg-gray-100 p-2 rounded-lg mt-2">
-            <p className="font-bold">{selectedCustomer.name}</p>
+          <div className="bg-gray-100 p-3 rounded-lg mt-3">
+            <p className="font-bold text-gray-800">{selectedCustomer.name}</p>
+            <p className="text-sm text-gray-500">Phone: {selectedCustomer.phone}</p>
             <p className="text-sm text-gray-500">Previous balance: {formatMoney(selectedCustomer.outstandingBalance || 0)}</p>
           </div>
         )}
@@ -236,8 +331,8 @@ export default function CreateInvoice() {
               key={item._id}
               onClick={() => handleCylinderSelect(item.cylinderSize)}
               className={`p-3 rounded-lg border ${
-                cylinderSize === item.cylinderSize ? "bg-blue-600 text-white border-blue-600" : "bg-gray-100 border-gray-300"
-              } flex-1 min-w-[80px] text-center`}
+                cylinderSize === item.cylinderSize ? "bg-blue-600 text-white border-blue-600" : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+              } flex-1 min-w-[80px] text-center transition-colors`}
             >
               <p className="font-bold">{item.cylinderSize}</p>
               <p className="text-xs">Stock: {item.filledQty}</p>
@@ -263,13 +358,30 @@ export default function CreateInvoice() {
             <p className="text-sm text-gray-500">Weight: {getInventoryItem(cylinderSize).weightKg} kg per cylinder</p>
           </>
         )}
-        <Field
-          label="Number of Cylinders"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          type="number"
-          icon={<FaBox />}
-        />
+        
+        {/* Quantity with + and - buttons */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Number of Cylinders</label>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={decreaseQuantity}
+              disabled={quantity <= 1}
+              className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+            >
+              <FaMinus />
+            </button>
+            <span className="text-2xl font-bold text-gray-800 min-w-[40px] text-center">{quantity}</span>
+            <button
+              type="button"
+              onClick={increaseQuantity}
+              className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-colors"
+            >
+              <FaPlusIcon />
+            </button>
+          </div>
+        </div>
+
         <Field
           label="Rate per kg (Rs.)"
           value={ratePerKg}
@@ -278,9 +390,9 @@ export default function CreateInvoice() {
           type="number"
           icon={<FaCashRegister />}
         />
-        {quantity && ratePerKg && cylinderSize && getInventoryItem(cylinderSize) && (
+        {quantity > 0 && ratePerKg && cylinderSize && getInventoryItem(cylinderSize) && (
           <div className="bg-blue-50 p-3 rounded-lg mt-2">
-            <p className="text-sm text-gray-500">Calculation: {weight}kg × {qty} = {totalWeight}kg × Rs.{rate}/kg</p>
+            <p className="text-sm text-gray-500">Calculation: {weight}kg × {quantity} = {totalWeight}kg × Rs.{rate}/kg</p>
             <p className="font-bold text-blue-600">Total: {formatMoney(previewTotal)}</p>
             <p className="text-xs text-gray-500">Total Gas: {totalWeight} kg</p>
           </div>

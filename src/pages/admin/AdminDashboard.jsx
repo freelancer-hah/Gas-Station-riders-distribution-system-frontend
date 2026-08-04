@@ -21,6 +21,7 @@ import {
   FaFileAlt,
   FaSignOutAlt,
   FaUserPlus,
+  FaFileInvoice, // <-- ADDED
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
@@ -212,6 +213,13 @@ export default function AdminDashboard() {
           title="Record Rider Payment"
           onClick={() => navigate("/admin/record-payment")}
           icon={<FaCashRegister />}
+          className="w-full"
+        />
+        {/* NEW BUTTON */}
+        <Button
+          title="Show All Sale Invoices (Admin → Riders)"
+          onClick={() => navigate("/admin/sale-invoices")}
+          icon={<FaFileInvoice />}
           className="w-full"
         />
       </div>

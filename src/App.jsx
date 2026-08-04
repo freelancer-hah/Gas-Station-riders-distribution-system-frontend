@@ -35,6 +35,14 @@ import RiderInventory from "./pages/rider/RiderInventory";
 import PayAdmin from "./pages/rider/PayAdmin";
 import ReturnEmpty from "./pages/rider/ReturnEmpty";
 
+
+
+import AdminSaleInvoices from "./pages/Admin/AdminSaleInvoices";
+import RiderInvoices from "./pages/Rider/RiderInvoices";
+
+
+
+
 // Shared
 import CustomerLedger from "./pages/shared/CustomerLedger";
 
@@ -73,6 +81,7 @@ function AppRoutes() {
         <Route path="/admin/verify" element={<VerifyRiders />} />
         <Route path="/admin/reports" element={<Reports />} />
         <Route path="/shared/customer-ledger/:customerId" element={<CustomerLedger />} />
+        <Route path="admin/sale-invoices" element={<AdminSaleInvoices />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     );
@@ -100,6 +109,7 @@ function AppRoutes() {
       <Route path="/rider/inventory" element={<RiderInventory />} />
       <Route path="/rider/pay-admin" element={<PayAdmin />} />
       <Route path="/rider/return-empty" element={<ReturnEmpty />} />
+      <Route path="rider/invoices" element={<RiderInvoices />} />
       <Route path="/shared/customer-ledger/:customerId" element={<CustomerLedger />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
